@@ -1,0 +1,23 @@
+@import 'tailwindcss' source(none);
+@source '../**/*.{js,ts,jsx,tsx}';
+
+@import 'tw-animate-css';
+
+@theme inline {
+  /* ── Wedding Brand Colors ── */
+  --color-brand: #B5886B;
+  --color-brand-dark: #8C6149;
+  --color-brand-light: #F5EDE6;
+
+  /* ── Neutrals ── */
+  --color-warm-bg: #F7F5F3;
+  --color-warm-border: #E8E4DF;
+  --color-warm-border-light: #C4C4C4;
+  --color-neutral-dark: #1A1A1A;
+  --color-neutral-mid: #3D3D3D;
+  --color-neutral-muted: #717171;
+
+  /* ── Font Families ── */
+  --font-heading: 'Cormorant Garamond', serif;
+  --font-body: 'Inter', sans-serif;
+}

@@ -25,7 +25,6 @@ export function Navbar({ transparent = false }: NavbarProps) {
 
   const navLinks = [
     { label: "Vendors", to: "/vendors" },
-    { label: "About", to: "/about" },
   ];
 
   return (

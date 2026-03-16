@@ -19,13 +19,29 @@ export interface IVendor {
   email: string;
 }
 
+const normalizePriceLabel = (rawPriceRange: string) => {
+  if (!rawPriceRange) return '';
+
+  // Handle garbled legacy values like "?50K�?1L" and "?1000�?2000/plate".
+  let cleaned = rawPriceRange.replace(/�\?/g, '–');
+  if (cleaned.startsWith('?')) {
+    cleaned = `₹${cleaned.slice(1)}`;
+  }
+
+  return cleaned;
+};
+
+const getDisplayPrice = (rawPriceRange: string) => {
+  return priceRangeMap[rawPriceRange] || normalizePriceLabel(rawPriceRange);
+};
+
 const mapVendorListItem = (v: any): IVendor => ({
   id: v.id,
   name: v.name,
   category: v.category,
   location: v.location,
   city: v.location,
-  price: priceRangeMap[v.price_range] || v.price_range,
+  price: getDisplayPrice(v.price_range),
   priceRange: v.price_range,
   rating: 4.8,
   reviews: 24,
@@ -57,7 +73,7 @@ export const fetchVendorById = async (id: string): Promise<IVendor> => {
     category: v.category,
     location: v.location,
     city: v.location,
-    price: priceRangeMap[v.price_range] || v.price_range,
+    price: getDisplayPrice(v.price_range),
     priceRange: v.price_range,
     rating: 4.9,
     reviews: 42,

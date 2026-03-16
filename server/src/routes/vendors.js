@@ -3,6 +3,53 @@ const pool = require('../db');
 
 const router = express.Router();
 
+const budgetRanges = {
+  under50k: [0, 50000],
+  '50k-1l': [50000, 100000],
+  '1l-2l': [100000, 200000],
+  above2l: [200000, Infinity],
+};
+
+function parsePriceRangeToBounds(priceRange) {
+  if (!priceRange || typeof priceRange !== 'string') return null;
+
+  const normalized = priceRange.toLowerCase();
+  const matches = [...normalized.matchAll(/(\d+(?:\.\d+)?)\s*([kl]?)/g)];
+  if (matches.length === 0) return null;
+
+  const toNumber = (value, unit) => {
+    const n = Number(value);
+    if (Number.isNaN(n)) return null;
+    if (unit === 'k') return n * 1000;
+    if (unit === 'l') return n * 100000;
+    return n;
+  };
+
+  const values = matches
+    .map((m) => toNumber(m[1], m[2]))
+    .filter((n) => typeof n === 'number' && Number.isFinite(n));
+
+  if (values.length === 0) return null;
+
+  if (values.length === 1) {
+    return [values[0], values[0]];
+  }
+
+  return [Math.min(values[0], values[1]), Math.max(values[0], values[1])];
+}
+
+function matchesBudgetKey(priceRange, budgetKey) {
+  const target = budgetRanges[budgetKey];
+  if (!target) return true;
+
+  const bounds = parsePriceRangeToBounds(priceRange);
+  if (!bounds) return false;
+
+  const [vendorMin, vendorMax] = bounds;
+  const [targetMin, targetMax] = target;
+  return vendorMax >= targetMin && vendorMin <= targetMax;
+}
+
 // GET /vendors — public, with optional filters
 router.get('/', async (req, res, next) => {
   try {
@@ -17,10 +64,6 @@ router.get('/', async (req, res, next) => {
     if (location) {
       params.push(location);
       conditions.push(`v.location = $${params.length}`);
-    }
-    if (priceRange) {
-      params.push(priceRange);
-      conditions.push(`v.price_range = $${params.length}`);
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -42,7 +85,21 @@ router.get('/', async (req, res, next) => {
     `;
 
     const result = await pool.query(query, params);
-    res.json({ data: result.rows });
+
+    let rows = result.rows;
+
+    if (priceRange && priceRange !== 'any') {
+      rows = rows.filter((row) => matchesBudgetKey(row.price_range, priceRange));
+    }
+
+    if (limit) {
+      const parsedLimit = Number(limit);
+      if (!Number.isNaN(parsedLimit) && parsedLimit > 0) {
+        rows = rows.slice(0, parsedLimit);
+      }
+    }
+
+    res.json({ data: rows });
   } catch (err) {
     next(err);
   }

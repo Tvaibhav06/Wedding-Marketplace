@@ -9,6 +9,8 @@ router.get('/mine', async (req, res, next) => {
     const sql = `
       SELECT 
         i.id, 
+        v.id AS "vendorId",
+        'Pending' AS status,
         v.name AS vendorName, 
         c.name AS category, 
         SUBSTR(i.message, 1, 100) AS message, 

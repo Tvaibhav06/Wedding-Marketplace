@@ -48,7 +48,7 @@ export default function Dashboard() {
   const statCards = [
     { value: myInquiries.length.toString(), label: "Inquiries Sent" },
     { value: new Set(myInquiries.map((i: any) => i.vendorId)).size.toString(), label: "Vendors Contacted" },
-    { value: "Nov 2025", label: "Next Event Date" },
+    { value: "Nov 2026", label: "Next Event Date" },
   ];
 
   return (
@@ -193,7 +193,7 @@ export default function Dashboard() {
             Vi<span className="text-brand">●</span>vah
           </span>
           <span className="font-body text-[13px] text-neutral-muted">
-            © 2025 Vivah. All rights reserved.
+            © 2026 Vivah. All rights reserved.
           </span>
         </div>
       </footer>

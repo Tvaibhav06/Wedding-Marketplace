@@ -114,3 +114,72 @@ INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
   (8, 'https://images.unsplash.com/photo-1666916990621-88c594bdc84e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1),
   (8, 'https://images.unsplash.com/photo-1719665762131-6c79dac9e5e3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0),
   (8, 'https://images.unsplash.com/photo-1706741921206-837f9e326ecd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0);
+
+-- Extend existing vendors to cover all locations for all categories
+INSERT INTO vendors (id, name, category_id, location, price_range, description, contact_email) VALUES
+  -- Missing Photography locations (category_id = 1)
+  (9, 'Mumbai Snapshots', 1, 'Mumbai', '?50K–?1L',
+   'Capturing the fast-paced essence and cinematic grandeur of Mumbai weddings.',
+   'contact@mumbaisnap.in'),
+  (10, 'Delhi Clicks', 1, 'Delhi', '?70K–?1.5L',
+   'Specialists in vibrant, grand Delhi wedding photography with a modern editorial twist.',
+   'hello@delhiclicks.in'),
+
+  -- Missing Venues locations (category_id = 2)
+  (11, 'The Royal Courtyard', 2, 'Jaipur', '?5L–?10L',
+   'A stunning heritage property offering regal Rajasthani hospitality and architecture.',
+   'booking@royalcourtyard.in'),
+  (12, 'Botanica Lawns', 2, 'Bangalore', '?2L–?5L',
+   'Lush, expansive greenery perfect for intimate to large open-air Bangalore weddings.',
+   'events@botanicalawns.in'),
+  
+  -- Missing Decor locations (category_id = 3)
+  (13, 'Rajputana Decorators', 3, 'Jaipur', '?1.5L–?4L',
+   'Creating authentic, royal-themed wedding setups using traditional techniques.',
+   'decor@rajputana.in'),
+  (14, 'Silicon Valley Blooms', 3, 'Bangalore', '?80K–?2.5L',
+   'Modern, elegant, and eco-friendly floral decorations for contemporary celebrations.',
+   'hello@svblooms.in'),
+
+  -- Missing Catering locations (category_id = 4)
+  (15, 'Coastal Bites Catering', 4, 'Mumbai', '?1000–?2000/plate',
+   'Premium catering bringing everything from Maharashtrian street food to global cuisine.',
+   'taste@coastalbites.in'),
+  (16, 'Capital Feasts', 4, 'Delhi', '?800–?1800/plate',
+   'Famous for authentic Mughlai dishes, rich curries, and traditional Delhi chaat counters.',
+   'cater@capitalfeasts.in');
+
+-- Vendor images for vendors 9 to 16
+-- Vendor 9: Mumbai Snapshots
+INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
+  (9, 'https://images.unsplash.com/photo-1549416878-b9ca95e7266b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1);
+
+-- Vendor 10: Delhi Clicks
+INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
+  (10, 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1);
+
+-- Vendor 11: The Royal Courtyard
+INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
+  (11, 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1);
+
+-- Vendor 12: Botanica Lawns
+INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
+  (12, 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1);
+
+-- Vendor 13: Rajputana Decorators
+INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
+  (13, 'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1);
+
+-- Vendor 14: Silicon Valley Blooms
+INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
+  (14, 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1);
+
+-- Vendor 15: Coastal Bites Catering
+INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
+  (15, 'https://images.unsplash.com/photo-1555244162-803834f70033?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1);
+
+-- Vendor 16: Capital Feasts
+INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
+  (16, 'https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1);
+
+

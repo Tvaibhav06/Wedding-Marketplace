@@ -2,8 +2,6 @@ import { Link } from "@tanstack/react-router";
 
 const exploreLinks = [
   { label: "Vendors", to: "/vendors" },
-  { label: "About", to: "/about" },
-  { label: "Contact", to: "/contact" },
 ];
 
 const accountLinks = [
@@ -37,7 +35,7 @@ export function Footer() {
 
         <div className="border-t border-neutral-mid pt-6">
           <p className="font-body text-[13px] text-neutral-muted text-center">
-            © 2025 Vivah. All rights reserved. Made with love for Indian
+            © 2026 Vivah. All rights reserved. Made with love for Indian
             couples.
           </p>
         </div>

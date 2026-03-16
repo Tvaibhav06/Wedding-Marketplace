@@ -204,14 +204,14 @@ Create `./server/.env`.
 From the repo root:
 
 ```bash
-cd server
-npm install
+   cd server
+   npm install
 ```
 
 Create `server/.env` (see table above), then run:
 
 ```bash
-npm run dev
+   npm run dev
 ```
 
 What happens on start:
@@ -227,19 +227,19 @@ Backend is available at:
 In a separate terminal, from the repo root:
 
 ```bash
-npm install
+   npm install
 ```
 
 Create `.env.local` at the repo root:
 
 ```env
-VITE_API_URL=http://localhost:3000
+   VITE_API_URL=http://localhost:3000
 ```
 
 Start the frontend:
 
 ```bash
-npm run dev
+   npm run dev
 ```
 
 Frontend is available at:

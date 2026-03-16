@@ -7,16 +7,9 @@ import { VendorCard, SkeletonVendorCard } from "../components/VendorCard";
 import { SelectFilter } from "../components/SelectFilter";
 import { EmptyState } from "../components/EmptyState";
 import { useVendors } from "../services/vendors";
-
-const categoryOptions = ["All", "Photography", "Catering", "Decor", "Venues"];
-const cityOptions = ["All", "Jaipur", "Mumbai", "Delhi", "Bangalore"];
-const budgetOptions = [
-  { label: "Any", value: "any" },
-  { label: "Under ₹50K", value: "under50k" },
-  { label: "₹50K–₹1L", value: "50k-1l" },
-  { label: "₹1L–₹2L", value: "1l-2l" },
-  { label: "Above ₹2L", value: "above2l" },
-];
+import { categoryOptions, cityOptions, budgetOptions } from "../../lib/constants";
+import { SidebarRadioGroup } from "../components/SidebarRadioGroup";
+import { IVendor } from "../services/vendors";
 
 export default function Vendors() {
   const search = useSearch({ strict: false }) as Record<string, string>;
@@ -25,20 +18,20 @@ export default function Vendors() {
   const [category, setCategory] = useState(
     search.category || "All"
   );
-  const [city, setCity] = useState("All");
+  const [location, setLocation] = useState("All");
   const [budget, setBudget] = useState("any");
 
   const { data: filtered = [], isLoading: loading } = useVendors({
     category,
-    location: city,
+    location,
     priceRange: budget,
   });
 
-  const hasFilters = category !== "All" || city !== "All" || budget !== "any";
+  const hasFilters = category !== "All" || location !== "All" || budget !== "any";
 
   const clearFilters = () => {
     setCategory("All");
-    setCity("All");
+    setLocation("All");
     setBudget("any");
   };
 
@@ -79,9 +72,9 @@ export default function Vendors() {
               />
               <SelectFilter
                 label="City"
-                value={city}
+                value={location}
                 options={cityOptions}
-                onChange={setCity}
+                onChange={setLocation}
                 width={180}
               />
               <SelectFilter
@@ -115,7 +108,7 @@ export default function Vendors() {
                 {
                   [
                     category !== "All",
-                    city !== "All",
+                    location !== "All",
                     budget !== "any",
                   ].filter(Boolean).length
                 }
@@ -154,9 +147,9 @@ export default function Vendors() {
               />
               <SelectFilter
                 label="City"
-                value={city}
+                value={location}
                 options={cityOptions}
-                onChange={setCity}
+                onChange={setLocation}
                 width={300}
               />
               <SelectFilter
@@ -207,8 +200,8 @@ export default function Vendors() {
               <SidebarRadioGroup
                 title="City"
                 options={cityOptions}
-                value={city}
-                onChange={setCity}
+                value={location}
+                onChange={setLocation}
               />
               <SidebarRadioGroup
                 title="Budget"
@@ -234,7 +227,7 @@ export default function Vendors() {
               ) : (
                 <>
                   <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6">
-                    {filtered.map((v: any) => (
+                    {filtered.map((v: IVendor) => (
                       <VendorCard key={v.id} vendor={v} />
                     ))}
                   </div>
@@ -255,7 +248,7 @@ export default function Vendors() {
             ) : filtered.length === 0 ? (
               <EmptyState onClear={clearFilters} />
             ) : (
-              filtered.map((v: any) => <VendorCard key={v.id} vendor={v} />)
+              filtered.map((v: IVendor) => <VendorCard key={v.id} vendor={v} />)
             )}
           </div>
         </div>
@@ -265,53 +258,4 @@ export default function Vendors() {
   );
 }
 
-/* ── Sidebar Radio Group ── */
 
-interface RadioOption {
-  label: string;
-  value: string;
-}
-
-function SidebarRadioGroup({
-  title,
-  options,
-  value,
-  onChange,
-}: {
-  title: string;
-  options: string[] | RadioOption[];
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  const normalized: RadioOption[] =
-    typeof options[0] === "string"
-      ? (options as string[]).map((o) => ({ label: o, value: o }))
-      : (options as RadioOption[]);
-
-  return (
-    <div className="mb-7">
-      <p className="font-body text-[11px] font-medium text-neutral-muted uppercase tracking-wider mb-3">
-        {title}
-      </p>
-      <div className="flex flex-col gap-2.5">
-        {normalized.map((opt) => (
-          <label
-            key={opt.value}
-            className={`flex items-center gap-2 font-body text-sm cursor-pointer transition-colors ${
-              value === opt.value ? "text-brand" : "text-neutral-mid"
-            }`}
-          >
-            <input
-              type="radio"
-              name={title}
-              checked={value === opt.value}
-              onChange={() => onChange(opt.value)}
-              className="accent-brand"
-            />
-            {opt.label}
-          </label>
-        ))}
-      </div>
-    </div>
-  );
-}

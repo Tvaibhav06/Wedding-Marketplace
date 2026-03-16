@@ -1,0 +1,33 @@
+# Backend Integration Strategy & Guidelines
+## Wedding Services Marketplace
+
+This document outlines the strict architectural guidelines for connecting the React frontend to the Express backend. These rules ensure stability, prevent regression, and align with enterprise-grade React patterns.
+
+### 1. API Connection Structure
+**Pattern:** Centralized Axios Instance ([src/lib/axios.ts](file:///d:/codes/Wedding/src/lib/axios.ts))
+- **Rule 1:** No component or service may call [fetch()](file:///d:/codes/Wedding/src/app/services/vendors.ts#39-49) directly. All HTTP requests must use the `api` Axios instance.
+- **Rule 2 (Auth Injection):** The Axios request interceptor automatically retrieves `wsm_token` from `localStorage` and injects the `Authorization: Bearer <token>` header. Never manually append this header in service functions.
+- **Rule 3 (Global 401 Handling):** The Axios response interceptor globally watches for `401 Unauthorized` responses. Upon receiving a 401, it must synchronously clear `wsm_token` and redirect the window to `/login`.
+
+### 2. Service Layer Pattern
+**Pattern:** Domain-Driven Typed Services + React Query
+- **Rule 1:** API calls must be abstracted into `src/app/services/<domain>.ts` files (e.g., [vendors.ts](file:///d:/codes/Wedding/src/app/data/vendors.ts), [inquiries.ts](file:///d:/codes/Wedding/src/app/services/inquiries.ts)).
+- **Rule 2 (DTOs):** Service files must export strict TypeScript interfaces (e.g., [IVendor](file:///d:/codes/Wedding/src/app/services/vendors.ts#5-21)) and map raw backend JSON payloads into these interfaces before returning data to the UI.
+- **Rule 3:** UI components may never call service functions directly inside `useEffect`. All service calls must be wrapped in `@tanstack/react-query` hooks (`useQuery` for reads, `useMutation` for writes).
+
+### 3. Error Handling Strategy
+**Pattern:** Layered Boundary Notifications
+- **Network Level:** Handled silently by Axios (redirects on 401).
+- **Query Level:** `useQuery` exposes an `error` object. Components must render an [EmptyState](file:///d:/codes/Wedding/src/app/components/EmptyState.tsx#5-37) or a graceful fallback if `isError` is true.
+- **Mutation Level:** Forms invoking `useMutation` must natively render localized failure messages catching the exact error from the backend. Implement global Toast libraries (e.g., Sonner) to prevent silent component-level swallows.
+
+### 4. Loading State Logic
+**Pattern:** Optimistic UI & Skeletons
+- **Rule 1 (Data Fetching):** Do not use full-page spinners. Map over placeholder array arrays and render [SkeletonVendorCard](file:///d:/codes/Wedding/src/app/components/VendorCard.tsx#64-84) components that identically match the layout dimensions to minimize Cumulative Layout Shift (CLS).
+- **Rule 2 (Forms & Mutations):** Buttons triggering mutations must bind their `disabled` prop to the query's `isPending` state. The button text must change to reflect the processing state (e.g., "Logging in...") accompanied by an inline spinner.
+
+### 5. Security Enforcement Rules
+**Pattern:** Defense in Depth
+- **Rule 1 (Backend Inputs):** Every backend route receiving payload data MUST run through `express-validator` middleware before touching the database.
+- **Rule 2 (SQL Injection):** All SQL strings must use parameterized bindings (`$1, $2` in Postgres; `?, ?` in SQLite). String concatenation is strictly prohibited.
+- **Rule 3 (Resource Scoping):** Protected backend routes (like `GET /inquiries/mine`) must bind their SQL `WHERE` clauses exclusively to the `req.user.sub` decoded from the JWT server-side. Do not trust client-provided IDs.

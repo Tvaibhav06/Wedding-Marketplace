@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams, useNavigate } from "@tanstack/react-router";
 import { MapPin, Mail, Check, ChevronRight } from "lucide-react";
+import { toast } from "sonner";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
 import { useVendor } from "../services/vendors";
@@ -60,8 +61,9 @@ export default function VendorDetail() {
         message,
       });
       setSent(true);
+      toast.success("Inquiry sent successfully!");
     } catch (err) {
-      console.error("Failed to send inquiry:", err);
+      toast.error("Failed to send inquiry. Please try again.");
     }
   };
 

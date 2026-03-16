@@ -8,8 +8,14 @@ INSERT INTO categories (id, name) VALUES
   (4, 'Catering')
 ON CONFLICT (name) DO NOTHING;
 
+/*
+--- ORIGINAL POSTGRES CODE ---
 -- Reset vendor sequence
 SELECT setval('vendors_id_seq', 1, false);
+------------------------------
+*/
+
+-- Removed setval since it's Postgres specific
 
 -- Vendors
 INSERT INTO vendors (name, category_id, location, price_range, description, contact_email) VALUES
@@ -49,51 +55,62 @@ INSERT INTO vendors (name, category_id, location, price_range, description, cont
    'Spice Route Catering celebrates the rich culinary heritage of India, bringing authentic regional flavors to your wedding celebration. From South Indian breakfast spreads to North Indian dinner feasts, our talented chefs craft memorable dining experiences. We pride ourselves on fresh ingredients, hygienic preparation, and impeccable service.',
    'bookings@spiceroute.co.in');
 
+/*
+--- ORIGINAL POSTGRES CODE ---
 -- Vendor images (3 per vendor: 1 cover + 2 gallery)
 -- Vendor 1: Lens & Love Studio
 INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
   (1, 'https://images.unsplash.com/photo-1669789743645-cf4fc312c2f1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', true),
   (1, 'https://images.unsplash.com/photo-1627364155535-9ed50e63aece?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false),
   (1, 'https://images.unsplash.com/photo-1767333586238-5fe2e8e62b0e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false);
+------------------------------
+*/
+
+-- Vendor images (3 per vendor: 1 cover + 2 gallery)
+-- Vendor 1: Lens & Love Studio
+INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
+  (1, 'https://images.unsplash.com/photo-1669789743645-cf4fc312c2f1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1),
+  (1, 'https://images.unsplash.com/photo-1627364155535-9ed50e63aece?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0),
+  (1, 'https://images.unsplash.com/photo-1767333586238-5fe2e8e62b0e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0);
 
 -- Vendor 2: Celestial Frames
 INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
-  (2, 'https://images.unsplash.com/photo-1627364155535-9ed50e63aece?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', true),
-  (2, 'https://images.unsplash.com/photo-1767333586238-5fe2e8e62b0e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false),
-  (2, 'https://images.unsplash.com/photo-1532119663789-58252470755c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false);
+  (2, 'https://images.unsplash.com/photo-1627364155535-9ed50e63aece?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1),
+  (2, 'https://images.unsplash.com/photo-1767333586238-5fe2e8e62b0e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0),
+  (2, 'https://images.unsplash.com/photo-1532119663789-58252470755c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0);
 
 -- Vendor 3: The Grand Mandap
 INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
-  (3, 'https://images.unsplash.com/photo-1532119663789-58252470755c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', true),
-  (3, 'https://images.unsplash.com/photo-1666916990621-88c594bdc84e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false),
-  (3, 'https://images.unsplash.com/photo-1719665762131-6c79dac9e5e3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false);
+  (3, 'https://images.unsplash.com/photo-1532119663789-58252470755c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1),
+  (3, 'https://images.unsplash.com/photo-1666916990621-88c594bdc84e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0),
+  (3, 'https://images.unsplash.com/photo-1719665762131-6c79dac9e5e3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0);
 
 -- Vendor 4: Majestic Banquets
 INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
-  (4, 'https://images.unsplash.com/photo-1767333586238-5fe2e8e62b0e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', true),
-  (4, 'https://images.unsplash.com/photo-1532119663789-58252470755c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false),
-  (4, 'https://images.unsplash.com/photo-1719665762131-6c79dac9e5e3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false);
+  (4, 'https://images.unsplash.com/photo-1767333586238-5fe2e8e62b0e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1),
+  (4, 'https://images.unsplash.com/photo-1532119663789-58252470755c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0),
+  (4, 'https://images.unsplash.com/photo-1719665762131-6c79dac9e5e3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0);
 
 -- Vendor 5: Bloom & Blossom Decor
 INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
-  (5, 'https://images.unsplash.com/photo-1706741921206-837f9e326ecd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', true),
-  (5, 'https://images.unsplash.com/photo-1762068863020-4ca97ec60cb3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false),
-  (5, 'https://images.unsplash.com/photo-1532119663789-58252470755c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false);
+  (5, 'https://images.unsplash.com/photo-1706741921206-837f9e326ecd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1),
+  (5, 'https://images.unsplash.com/photo-1762068863020-4ca97ec60cb3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0),
+  (5, 'https://images.unsplash.com/photo-1532119663789-58252470755c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0);
 
 -- Vendor 6: Petal Palace Decor
 INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
-  (6, 'https://images.unsplash.com/photo-1762068863020-4ca97ec60cb3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', true),
-  (6, 'https://images.unsplash.com/photo-1706741921206-837f9e326ecd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false),
-  (6, 'https://images.unsplash.com/photo-1532119663789-58252470755c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false);
+  (6, 'https://images.unsplash.com/photo-1762068863020-4ca97ec60cb3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1),
+  (6, 'https://images.unsplash.com/photo-1706741921206-837f9e326ecd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0),
+  (6, 'https://images.unsplash.com/photo-1532119663789-58252470755c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0);
 
 -- Vendor 7: Royal Feast Catering
 INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
-  (7, 'https://images.unsplash.com/photo-1719665762131-6c79dac9e5e3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', true),
-  (7, 'https://images.unsplash.com/photo-1669789743645-cf4fc312c2f1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false),
-  (7, 'https://images.unsplash.com/photo-1706741921206-837f9e326ecd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false);
+  (7, 'https://images.unsplash.com/photo-1719665762131-6c79dac9e5e3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1),
+  (7, 'https://images.unsplash.com/photo-1669789743645-cf4fc312c2f1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0),
+  (7, 'https://images.unsplash.com/photo-1706741921206-837f9e326ecd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0);
 
 -- Vendor 8: Spice Route Catering
 INSERT INTO vendor_images (vendor_id, image_url, is_cover) VALUES
-  (8, 'https://images.unsplash.com/photo-1666916990621-88c594bdc84e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', true),
-  (8, 'https://images.unsplash.com/photo-1719665762131-6c79dac9e5e3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false),
-  (8, 'https://images.unsplash.com/photo-1706741921206-837f9e326ecd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', false);
+  (8, 'https://images.unsplash.com/photo-1666916990621-88c594bdc84e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800', 1),
+  (8, 'https://images.unsplash.com/photo-1719665762131-6c79dac9e5e3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0),
+  (8, 'https://images.unsplash.com/photo-1706741921206-837f9e326ecd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600', 0);

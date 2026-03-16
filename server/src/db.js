@@ -2,66 +2,73 @@ const sqlite3 = require('sqlite3').verbose();
 const { open } = require('sqlite');
 const path = require('path');
 
-let dbInstance = null;
+let poolInstance = null;
 
 async function getDb() {
-  if (dbInstance) return dbInstance;
+  if (poolInstance) return poolInstance;
 
-  dbInstance = await open({
+  const rawDb = await open({
     filename: path.join(__dirname, 'database.sqlite'),
     driver: sqlite3.Database
   });
 
-  // Small wrapper to match pg's API shape for our code: pool.query(...)
   const poolLike = {
     query: async (sql, params = []) => {
-      // Convert Postgres $1, $2 to SQLite ? OR match by index if manual
-      const sqliteSql = sql.replace(/\$\d+/g, '?');
+      // Improved $1, $2 -> ?, ? replacement
+      let sqliteSql = sql;
+      const placeholders = sql.match(/\$\d+/g) || [];
+      const uniquePlaceholders = [...new Set(placeholders)].sort((a, b) => {
+        return parseInt(b.slice(1)) - parseInt(a.slice(1));
+      });
       
-      const isSelect = sqliteSql.trim() !== '' && sqliteSql.trim().toUpperCase().startsWith('SELECT');
-      
-      try {
-        if (isSelect || sqliteSql.includes('RETURNING')) {
-          // SQLite doesn't natively support RETURNING perfectly in all old versions via the driver easily for all statements, 
-          // but we will do our best or just use get/all.
-          let fetchSql = sqliteSql;
-          let returningCols = null;
-          
-          if (fetchSql.includes('RETURNING')) {
-             const parts = fetchSql.split(/RETURNING/i);
-             fetchSql = parts[0];
-             returningCols = parts[1].trim();
-          }
+      uniquePlaceholders.forEach((placeholder) => {
+        sqliteSql = sqliteSql.split(placeholder).join('?');
+      });
 
-          if (isSelect) {
-            const rows = await dbInstance.all(fetchSql, params);
-            return { rows };
-          } else {
-             // It's an INSERT/UPDATE with RETURNING
-             const result = await dbInstance.run(fetchSql, params);
-             if (returningCols) {
-                // mock returning by fetching the last inserted row
-                const row = await dbInstance.get(`SELECT ${returningCols} FROM ${fetchSql.match(/INTO\s+(\w+)/i)[1]} WHERE rowid = ?`, [result.lastID]);
-                return { rows: [row] };
-             }
-             return { rows: [] };
+      try {
+        const upperSql = sqliteSql.trim().toUpperCase();
+        const isSelect = upperSql.startsWith('SELECT');
+        const hasReturning = upperSql.includes('RETURNING');
+
+        if (hasReturning) {
+          const parts = sqliteSql.split(/RETURNING/i);
+          const baseSql = parts[0].trim();
+          const returningCols = parts[1].trim() || '*';
+          
+          const result = await rawDb.run(baseSql, params);
+          
+          let tableName = '';
+          const insertMatch = baseSql.match(/INTO\s+([^\s\(]+)/i);
+          const updateMatch = baseSql.match(/UPDATE\s+([^\s\(]+)/i);
+          if (insertMatch) tableName = insertMatch[1];
+          else if (updateMatch) tableName = updateMatch[1];
+          
+          if (tableName) {
+            const row = await rawDb.get(`SELECT ${returningCols} FROM ${tableName} WHERE rowid = ?`, [result.lastID]);
+            return { rows: [row] };
           }
+          return { rows: [] };
+        }
+
+        if (isSelect) {
+          const rows = await rawDb.all(sqliteSql, params);
+          return { rows };
         } else {
-          // INSERT / UPDATE / DELETE without RETURNING
-          const result = await dbInstance.run(sqliteSql, params);
+          const result = await rawDb.run(sqliteSql, params);
           return { rows: [], rowCount: result.changes, lastID: result.lastID };
         }
-      } catch(e) {
-        console.error("DB Error:", e);
+      } catch (e) {
+        console.error('SQL ERROR:', e.message, '| SQL:', sqliteSql);
         throw e;
       }
-    }
+    },
+    rawDb: () => rawDb
   };
 
+  poolInstance = poolLike;
   return poolLike;
 }
 
-// Wrap it so `require('./db').query` works transparently once initialized
 module.exports = {
   getDb,
   query: async (sql, params) => {

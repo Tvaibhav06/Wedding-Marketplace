@@ -1,10 +1,20 @@
--- categories
+/* 
+--- ORIGINAL POSTGRES SCHEMA ---
 CREATE TABLE IF NOT EXISTS categories (
   id   SERIAL PRIMARY KEY,
   name VARCHAR(100) NOT NULL UNIQUE
 );
+--------------------------------
+*/
 
--- users
+-- categories
+CREATE TABLE IF NOT EXISTS categories (
+  id   INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE
+);
+
+/* 
+--- ORIGINAL POSTGRES SCHEMA ---
 CREATE TABLE IF NOT EXISTS users (
   id            SERIAL PRIMARY KEY,
   name          VARCHAR(150) NOT NULL,
@@ -12,8 +22,20 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(255) NOT NULL,
   created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+--------------------------------
+*/
 
--- vendors
+-- users
+CREATE TABLE IF NOT EXISTS users (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  name          TEXT NOT NULL,
+  email         TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+/* 
+--- ORIGINAL POSTGRES SCHEMA ---
 CREATE TABLE IF NOT EXISTS vendors (
   id            SERIAL PRIMARY KEY,
   name          VARCHAR(200) NOT NULL,
@@ -24,16 +46,42 @@ CREATE TABLE IF NOT EXISTS vendors (
   contact_email VARCHAR(255),
   created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+--------------------------------
+*/
 
--- vendor_images
+-- vendors
+CREATE TABLE IF NOT EXISTS vendors (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  name          TEXT NOT NULL,
+  category_id   INTEGER NOT NULL REFERENCES categories(id),
+  location      TEXT NOT NULL,
+  price_range   TEXT NOT NULL,
+  description   TEXT,
+  contact_email TEXT,
+  created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+/* 
+--- ORIGINAL POSTGRES SCHEMA ---
 CREATE TABLE IF NOT EXISTS vendor_images (
   id         SERIAL PRIMARY KEY,
   vendor_id  INT          NOT NULL REFERENCES vendors(id) ON DELETE CASCADE,
   image_url  VARCHAR(500) NOT NULL,
   is_cover   BOOLEAN      NOT NULL DEFAULT FALSE
 );
+--------------------------------
+*/
 
--- inquiries
+-- vendor_images
+CREATE TABLE IF NOT EXISTS vendor_images (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  vendor_id  INTEGER NOT NULL REFERENCES vendors(id) ON DELETE CASCADE,
+  image_url  TEXT NOT NULL,
+  is_cover   BOOLEAN NOT NULL DEFAULT 0
+);
+
+/* 
+--- ORIGINAL POSTGRES SCHEMA ---
 CREATE TABLE IF NOT EXISTS inquiries (
   id          SERIAL PRIMARY KEY,
   user_id     INT          NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -41,6 +89,18 @@ CREATE TABLE IF NOT EXISTS inquiries (
   event_date  DATE,
   message     TEXT         NOT NULL,
   created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+--------------------------------
+*/
+
+-- inquiries
+CREATE TABLE IF NOT EXISTS inquiries (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  vendor_id   INTEGER NOT NULL REFERENCES vendors(id) ON DELETE CASCADE,
+  event_date  TEXT,
+  message     TEXT NOT NULL,
+  created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Indexes

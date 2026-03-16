@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
 import { useAuth } from "../context/AuthContext";
-import { loginUser } from "../services/auth";
+import { useLogin } from "../services/auth";
 
 const LEFT_IMAGE =
   "https://images.unsplash.com/photo-1762068863020-4ca97ec60cb3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=900";
@@ -10,32 +11,30 @@ const LEFT_IMAGE =
 export default function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const loginMutation = useLogin();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
     if (!email || !password) {
-      setError("Please fill in all fields.");
+      toast.error("Please fill in all fields.");
       return;
     }
-    setLoading(true);
+
     try {
-      const response = await loginUser({ email, password });
+      const response = await loginMutation.mutateAsync({ email, password });
       login(response.data.token, response.data.user);
+      toast.success("Welcome back!");
       navigate({ to: "/" });
     } catch (err: any) {
       if (err.response?.status === 401) {
-        setError("Invalid email or password. Please try again.");
+        toast.error("Invalid email or password. Please try again.");
       } else {
-        setError("Something went wrong. Please try again later.");
+        toast.error("Something went wrong. Please try again later.");
       }
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -122,24 +121,19 @@ export default function Login() {
               </div>
             </div>
 
-            {/* Error */}
-            {error && (
-              <div className="bg-red-50 text-red-700 rounded-lg px-4 py-3 font-body text-sm">
-                {error}
-              </div>
-            )}
+
 
             {/* Submit */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={loginMutation.isPending}
               className={`w-full py-3.5 rounded-lg font-body text-[15px] font-medium text-white flex items-center justify-center gap-2 transition-colors mt-2 ${
-                loading
+                loginMutation.isPending
                   ? "bg-warm-border cursor-not-allowed"
                   : "bg-brand hover:bg-brand-dark cursor-pointer"
               }`}
             >
-              {loading ? (
+              {loginMutation.isPending ? (
                 <>
                   <div className="w-[18px] h-[18px] border-2 border-white/40 border-t-white rounded-full animate-spin" />
                   Logging in…

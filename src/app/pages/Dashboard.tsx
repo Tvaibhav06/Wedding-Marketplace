@@ -7,7 +7,7 @@ import { useMyInquiries } from "../services/inquiries";
 export default function Dashboard() {
   const { isLoggedIn, user } = useAuth();
   const navigate = useNavigate();
-  const { data: myInquiries = [] } = useMyInquiries();
+  const { data: myInquiries = [], isLoading } = useMyInquiries();
 
   /* ── Logged-out gate ── */
   if (!isLoggedIn) {
@@ -27,6 +27,18 @@ export default function Dashboard() {
           >
             Log In
           </Link>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="font-body bg-warm-bg min-h-screen">
+        <Navbar />
+        <div className="pt-[72px] min-h-[80vh] flex items-center justify-center">
+          <div className="w-10 h-10 border-4 border-warm-border border-t-brand rounded-full animate-spin"></div>
         </div>
         <Footer />
       </div>

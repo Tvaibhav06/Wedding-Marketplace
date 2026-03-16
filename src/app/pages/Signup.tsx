@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Eye, EyeOff, AlertTriangle } from "lucide-react";
+import { toast } from "sonner";
 import { useAuth } from "../context/AuthContext";
-import { signupUser } from "../services/auth";
+import { useSignup } from "../services/auth";
 
 const LEFT_IMAGE =
   "https://images.unsplash.com/photo-1762068863020-4ca97ec60cb3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=900";
@@ -10,38 +11,38 @@ const LEFT_IMAGE =
 export default function Signup() {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const signupMutation = useSignup();
+
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [emailError, setEmailError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setEmailError("");
     if (!fullName || !email || !password) return;
-    if (password.length < 8) return;
+    if (password.length < 8) {
+      toast.error("Password must be at least 8 characters long.");
+      return;
+    }
 
-    setLoading(true);
     try {
-      const response = await signupUser({
+      const response = await signupMutation.mutateAsync({
         name: fullName,
         email,
         password,
       });
       login(response.data.token, response.data.user);
+      toast.success("Account created successfully!");
       navigate({ to: "/" });
     } catch (err: any) {
       if (err.response?.status === 409) {
-        setEmailError("This email is already registered.");
+        toast.error("This email is already registered.");
       } else if (err.response?.status === 400) {
-        setEmailError(err.response?.data?.error || "Invalid details provided.");
+        toast.error(err.response?.data?.error || "Invalid details provided.");
       } else {
-        setEmailError("Something went wrong. Please try again.");
+        toast.error("Something went wrong. Please try again.");
       }
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -109,21 +110,11 @@ export default function Signup() {
               <input
                 type="email"
                 value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setEmailError("");
-                }}
+                onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 required
-                className={`w-full h-12 border-[1.5px] rounded-lg px-4 font-body text-[15px] text-neutral-dark outline-none transition-colors focus:border-brand ${
-                  emailError ? "border-red-700" : "border-warm-border"
-                }`}
+                className="w-full h-12 border-[1.5px] border-warm-border rounded-lg px-4 font-body text-[15px] text-neutral-dark outline-none transition-colors focus:border-brand"
               />
-              {emailError && (
-                <div className="flex items-center gap-1 mt-1.5 font-body text-[13px] text-red-700">
-                  <AlertTriangle size={14} /> {emailError}
-                </div>
-              )}
             </div>
 
             {/* Password */}
@@ -157,14 +148,14 @@ export default function Signup() {
             {/* Submit */}
             <button
               type="submit"
-              disabled={loading}
+              disabled={signupMutation.isPending}
               className={`w-full py-3.5 rounded-lg font-body text-[15px] font-medium text-white flex items-center justify-center gap-2 transition-colors mt-2 ${
-                loading
+                signupMutation.isPending
                   ? "bg-warm-border cursor-not-allowed"
                   : "bg-brand hover:bg-brand-dark cursor-pointer"
               }`}
             >
-              {loading ? (
+              {signupMutation.isPending ? (
                 <>
                   <div className="w-[18px] h-[18px] border-2 border-white/40 border-t-white rounded-full animate-spin" />
                   Creating account…

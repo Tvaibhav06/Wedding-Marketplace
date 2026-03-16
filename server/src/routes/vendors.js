@@ -6,7 +6,7 @@ const router = express.Router();
 // GET /vendors — public, with optional filters
 router.get('/', async (req, res, next) => {
   try {
-    const { category, location, priceRange } = req.query;
+    const { category, location, priceRange, limit } = req.query;
     const conditions = [];
     const params = [];
 
@@ -25,7 +25,7 @@ router.get('/', async (req, res, next) => {
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    const query = `
+    let query = `
       SELECT
         v.id,
         v.name,
@@ -34,7 +34,7 @@ router.get('/', async (req, res, next) => {
         v.price_range,
         v.description,
         v.contact_email,
-        (SELECT image_url FROM vendor_images vi WHERE vi.vendor_id = v.id AND vi.is_cover = true LIMIT 1) AS cover_image
+        (SELECT image_url FROM vendor_images vi WHERE vi.vendor_id = v.id AND vi.is_cover = 1 LIMIT 1) AS cover_image
       FROM vendors v
       JOIN categories c ON v.category_id = c.id
       ${whereClause}

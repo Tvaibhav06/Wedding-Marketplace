@@ -1,14 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
 import api from '../../lib/axios';
+import { priceRangeMap } from '../../lib/constants';
 
-const priceRangeMap: Record<string, string> = {
-  'under50k': 'Under ₹50,000',
-  '50k-1l': '₹50,000 - ₹1,00,000',
-  '1l-2l': '₹1,00,000 - ₹2,00,000',
-  'above2l': '₹2,00,000+'
-};
+export interface IVendor {
+  id: string;
+  name: string;
+  category: string;
+  location: string;
+  city: string;
+  price: string;
+  priceRange: string;
+  rating: number;
+  reviews: number;
+  image: string;
+  galleryImages: string[];
+  description: string;
+  services: string[];
+  email: string;
+}
 
-const mapVendorListItem = (v: any) => ({
+const mapVendorListItem = (v: any): IVendor => ({
   id: v.id,
   name: v.name,
   category: v.category,
@@ -25,17 +36,18 @@ const mapVendorListItem = (v: any) => ({
   email: v.contact_email
 });
 
-export const fetchVendors = async (filters?: { category?: string; location?: string; priceRange?: string }) => {
+export const fetchVendors = async (filters?: { category?: string; location?: string; priceRange?: string; limit?: number }) => {
   const params = new URLSearchParams();
   if (filters?.category && filters.category !== 'All') params.append('category', filters.category);
   if (filters?.location && filters.location !== 'All') params.append('location', filters.location);
   if (filters?.priceRange && filters.priceRange !== 'any') params.append('priceRange', filters.priceRange);
+  if (filters?.limit) params.append('limit', filters.limit.toString());
   
   const response = await api.get('/vendors', { params });
   return response.data.data.map(mapVendorListItem);
 };
 
-export const fetchVendorById = async (id: string) => {
+export const fetchVendorById = async (id: string): Promise<IVendor> => {
   const response = await api.get(`/vendors/${id}`);
   const v = response.data.data;
   const galleryImages = v.images?.map((img: any) => img.url) || [];
@@ -58,7 +70,7 @@ export const fetchVendorById = async (id: string) => {
   };
 };
 
-export const useVendors = (filters?: { category?: string; location?: string; priceRange?: string }) => {
+export const useVendors = (filters?: { category?: string; location?: string; priceRange?: string; limit?: number }) => {
   return useQuery({
     queryKey: ['vendors', filters],
     queryFn: () => fetchVendors(filters),
